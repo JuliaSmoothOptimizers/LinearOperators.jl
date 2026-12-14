@@ -37,6 +37,18 @@ function test_S_kwarg(; arrayType, notMetal = true)
     @test LinearOperators.storage_type(opRestriction([1, 2, 3], 32; S = vecT)) == vecT
     @test LinearOperators.storage_type(opExtension([1, 2, 3], 32; S = vecT)) == vecT
 
+    R = opRestriction([2, 4], 5; S = vecT)
+    x = arrayType(Float32[1, 2, 3, 4, 5])
+    u = arrayType(Float32[1, 1])
+    mul!(u, R, x, 2.0f0, 3.0f0)
+    @test Array(u) == [7, 11]
+    fill!(x, NaN32)
+    mul!(x, R', u, -1.0f0, 0.0f0)
+    @test Array(x) == [0, -7, 0, -11, 0]
+    fill!(x, 1.0f0)
+    mul!(x, R', u, 2.0f0, 3.0f0)
+    @test Array(x) == [3, 17, 3, 25, 3]
+
     @test LinearOperators.storage_type(BlockDiagonalOperator(mat, mat)) == vecT # default
     notMetal &&
       @test LinearOperators.storage_type(BlockDiagonalOperator(mat, mat; S = vecTother)) ==
