@@ -188,10 +188,7 @@ storage_type(op::Diagonal) = typeof(parent(op))
 broadcastable(op::AbstractLinearOperator) = Ref(op)
 BroadcastStyle(::Type{<:AbstractLinearOperator}) = DefaultArrayStyle{0}()
 
-function copyto!(
-  dest::LinearOperator{T, S},
-  src::LinearOperator{T, S},
-) where {T, S}
+function copyto!(dest::LinearOperator{T, S}, src::LinearOperator{T, S}) where {T, S}
   dest.nrow = src.nrow
   dest.ncol = src.ncol
   dest.symmetric = src.symmetric
@@ -221,12 +218,11 @@ end
 copy!(dest::LinearOperator, src::LinearOperator) = copyto!(dest, src)
 
 function materialize!(dest::LinearOperator, bc::Broadcasted{DefaultArrayStyle{0}})
-  (bc.f === identity && length(bc.args) == 1) ||
-    throw(
-      LinearOperatorException(
-        "only broadcast assignment of a single LinearOperator is supported (e.g., `op .= new_op`).",
-      ),
-    )
+  (bc.f === identity && length(bc.args) == 1) || throw(
+    LinearOperatorException(
+      "only broadcast assignment of a single LinearOperator is supported (e.g., `op .= new_op`).",
+    ),
+  )
   src_arg = bc.args[1]
   src = src_arg isa Ref ? src_arg[] : src_arg
   src isa LinearOperator ||
