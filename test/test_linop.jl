@@ -485,6 +485,32 @@ function test_linop()
         @test (Z * P) * v == vz
       end
 
+      @testset "Scaled restriction and extension" begin
+        idx = [2, 4]
+        R = opRestriction(idx, 5)
+        x = collect(1.0:5.0)
+        u = [1.0, 2.0]
+        extended = [0.0, 1.0, 0.0, 2.0, 0.0]
+        for (op, input, product) in (
+          (R, x, x[idx]),
+          (transpose(R), u, extended),
+          (R', u, extended),
+          (opExtension(idx, 5), u, extended),
+        )
+          res = ones(length(product))
+          mul!(res, op, input, 2, 3)
+          @test res == 2 .* product .+ 3
+          for dest in (fill(NaN, length(product)), Vector{BigFloat}(undef, length(product)))
+            mul!(dest, op, input, -2, 0)
+            @test dest == -2 .* product
+          end
+        end
+
+        res = [2, 1, 4]
+        mul!(res, opExtension([2, 2], 3), [3, 5], 1 // 2, 1 // 2)
+        @test res == [1, 3, 2]
+      end
+
       A = rand(n, n)
       opA = LinearOperator(A)
       v = simple_vector(Float64, 2)

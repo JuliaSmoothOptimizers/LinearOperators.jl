@@ -165,12 +165,27 @@ function opDiagonal(nrow::I, ncol::I, d::AbstractVector{T}) where {T, I <: Integ
 end
 
 function mulRestrict!(res, I, v, α, β)
-  res .= view(v, I)
+  if iszero(β)
+    res .= α .* view(v, I)
+  else
+    res .= α .* view(v, I) .+ β .* res
+  end
+  return res
 end
 
 function multRestrict!(res, I, u, α, β)
-  res .= 0
-  res[I] = u
+  if iszero(β)
+    res .= 0
+    res[I] .= α .* u
+  else
+    # Repeated indices use the same original value. Only the final sum needs to fit in res.
+    selected = res[I]
+    selected .= α .* u .+ β .* selected
+    res[I] .= 0
+    res .*= β
+    res[I] = selected
+  end
+  return res
 end
 
 """
